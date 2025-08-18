@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sistema de gestão de alunos
 
-## Getting Started
+Este repositorio tem como objetivo armazenar o codigo referente a atividade passada como parte do processo seletivo
+do estagio na empresa UnMEP.
 
-First, run the development server:
+## Desenvolvedor
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Código desenvolvido e implementado por Maike de Oliveira Nascimento
+
+## Como realizar a execução
+
+### Nodejs
+para realizar a execução do codigo será necessario a instação do node js em sua ultima versão assim como o seu gestor npm (node package manager)[colocar o link aqui]
+
+### clonar o projeto
+apos a instalação do nodejs, iremos inicial realizar a clonagem do repositorio assim execulte o comando a baixo:
+
+```
+ git clone https://github.com/DestinyWolf/sistema-gest-o-alunos.git
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### instalação de dependencias
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+apos entrar na pasta clonada será necessario execultar o seguinte comando para instalar todas as dependencias
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+ npm install
+```
 
-## Learn More
+### execução do projeto
 
-To learn more about Next.js, take a look at the following resources:
+para realizar a execução do projeto execulte:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+ npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+tambem podem ser execultados os comandos de build ja que o sistema foi desenvolvido utilizando next.js
 
-## Deploy on Vercel
+```
+npm build
+npm start
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Em ambos os casos ao acessara a rota http://localhost:3000 será exibido o sistema em funcionamento

@@ -4,8 +4,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 
 import { alunoData, alunoJson } from './components/interface';
 
-// --- COMPONENTES DE UI AUXILIARES ---
-
 // Ícone para a área de upload
 const UploadIcon = () => (
   <svg className="w-12 h-12 mx-auto text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
@@ -13,7 +11,7 @@ const UploadIcon = () => (
   </svg>
 );
 
-// Componente para a tela inicial de upload
+// Componente para a tela inicial de upload de arquivo
 const FileUploader = ({ onFileSelect, error }) => (
   <div className="w-full max-w-2xl mx-auto flex flex-col items-center justify-center bg-gray-800 p-10 rounded-2xl shadow-2xl">
     <h1 className="text-3xl font-bold text-white mb-2">Analisador de Notas</h1>
@@ -32,21 +30,22 @@ const FileUploader = ({ onFileSelect, error }) => (
 
 // --- COMPONENTE PRINCIPAL ---
 
-export default function JsonReader() {
-  const [dadosJson, setDadosJson] = useState<alunoJson[] | null>(null);
-  const [alunoData, setAlunoData] = useState<alunoData[]>([]);
-  const [erro, setErro] = useState<string>('');
-  const [search, setSearch] = useState<string>('');
-  const [notaSearch, setNotaSearch] = useState<string>('');
-  const [faltasSearch, setFaltasSearch] = useState<string>('');
-  // Novos estados para os operadores de filtro
-  const [notaOperator, setNotaOperator] = useState('>=');
-  const [faltasOperator, setFaltasOperator] = useState('<=');
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageInputValue, setPageInputValue] = useState<string>('1');
+export default function Main() {
+  const [dadosJson, setDadosJson] = useState<alunoJson[] | null>(null); //dados brutos no arquivo json
+  const [alunoData, setAlunoData] = useState<alunoData[]>([]); // dados tratados para a aplicação de filtros
+  const [erro, setErro] = useState<string>('');  //em caso de ocorrencia de algum erro
+  const [search, setSearch] = useState<string>(''); // armazena o que está a ser escrito para busca por nome e ultimo nome
+  const [notaSearch, setNotaSearch] = useState<string>(''); // armazena a nota que sera utilizada como parametro para filtragem
+  const [faltasSearch, setFaltasSearch] = useState<string>(''); //armazena o valor de falta que será utilzado para filtragem
+  const [notaOperator, setNotaOperator] = useState('>='); //armazena o tipo de verificação >= <= = para as notas
+  const [faltasOperator, setFaltasOperator] = useState('<='); //armazena o tipo de verificação >= <= = para as faltas
+  const [currentPage, setCurrentPage] = useState<number>(1); //armazena a pagina atual
+  const [pageInputValue, setPageInputValue] = useState<string>('1'); //armazena o que for digitado na caixa de entrada da seleção de paginas
 
+  //numero de itens contidos em uma pagina para a realização da paginação
   const ITENS_PER_PAGE = 5;
 
+  //recebe o arquivo e realiza o tratamento dos dados recebidos
   const handleLeituraArquivo = (event: React.ChangeEvent<HTMLInputElement>) => {
     const arquivo = event.target.files?.[0];
     setDadosJson(null);
@@ -74,6 +73,7 @@ export default function JsonReader() {
     leitor.readAsText(arquivo);
   };
 
+    //reseta todos as variaveis de uso e estado para o padão 
   const handleReset = () => {
     setDadosJson(null);
     setAlunoData([]);
@@ -88,6 +88,8 @@ export default function JsonReader() {
   };
 
   useEffect(() => {
+
+    //verifica se tem dados e caso tenham dados realiza o tratamento desdes dados para que possam passar por um filtro
     if (dadosJson) {
       const dadosProcessados = dadosJson.map((alunoJson) => {
         const media = ((alunoJson.nota_1 ?? 0) + (alunoJson.nota_2 ?? 0) + (alunoJson.nota_3 ?? 0) + (alunoJson.nota_4 ?? 0)) / 4;
@@ -116,19 +118,27 @@ export default function JsonReader() {
   }, [dadosJson]);
 
   useEffect(() => {
+
+    //a cada alteração reinicia o valor da pagina atual para 1
     setCurrentPage(1);
   }, [search, notaSearch, faltasSearch, notaOperator, faltasOperator]);
 
   useEffect(() => {
+
+    //reinicia o valor na caixa de texto para 1
     setPageInputValue(currentPage.toString());
   }, [currentPage]);
 
   const alunos_filtrados = useMemo(() => {
+
+    //realiza a filtragem dos alunos
     return alunoData.filter((aluno) => {
       const nomeMatch = search === '' || `${aluno.primeiro_nome} ${aluno.ultimo_nome}`.toLowerCase().includes(search.toLowerCase());
       
       const notaValue = parseFloat(notaSearch);
       let notaMatch = true;
+
+      //realiza a filtragem por nota apenas se o valor que for passado for um numero
       if (notaSearch !== '' && !isNaN(notaValue)) {
         switch (notaOperator) {
           case '>=': notaMatch = aluno.media >= notaValue; break;
@@ -144,6 +154,8 @@ export default function JsonReader() {
       
       const faltasValue = parseInt(faltasSearch, 10);
       let faltasMatch = true;
+
+      //realiza a filtragem por faltas apenas se o valor passado for um numero
       if (faltasSearch !== '' && !isNaN(faltasValue)) {
         switch (faltasOperator) {
           case '>=': faltasMatch = aluno.faltas >= faltasValue; break;
@@ -156,9 +168,11 @@ export default function JsonReader() {
     });
   }, [alunoData, search, notaSearch, faltasSearch, notaOperator, faltasOperator]);
 
+  // calcula o numero total de paginas e alem de atribuir os alunos para cada pagina automaticamente
   const totalPages = Math.ceil(alunos_filtrados.length / ITENS_PER_PAGE);
   const paginatedAlunos = alunos_filtrados.slice((currentPage - 1) * ITENS_PER_PAGE, currentPage * ITENS_PER_PAGE);
 
+  //caso tenha mais que 7 paginas, exibe apenas as 3 primeiras, as 3 ultimas e insere a caixa de inserção
   const getPaginationItems = useMemo(() => {
     if (totalPages <= 7) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
